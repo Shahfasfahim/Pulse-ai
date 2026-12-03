@@ -10,7 +10,7 @@ async function readResponse(response) {
 
 export default function AuthView({ mode, onSuccess, onNavigate }) {
   const isRegister = mode === 'register'
-  const [values, setValues] = useState({ name: '', email: '', password: '' })
+  const [values, setValues] = useState({ name: 'Shahfas Fahim J', email: '', password: '' })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 

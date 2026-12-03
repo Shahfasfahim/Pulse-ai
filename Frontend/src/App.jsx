@@ -100,7 +100,7 @@ function Sidebar({ activePath, onNavigate, workspaceName, taskCount, user, onSig
         <button className="help-link" type="button"><CircleHelp size={18} /> Help &amp; support</button>
         <button className="help-link" type="button" onClick={(e) => onNavigate(e, '/settings')}><Settings2 size={18} /> Settings</button>
         <div className="profile">
-          <span className="profile-avatar">{user.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()}</span>
+          <span className="profile-avatar">{getInitials(user.name)}</span>
           <span className="profile-copy"><strong>{user.name}</strong><small>{user.email} · {user.role}</small></span>
           <button className="profile-menu" type="button" aria-label="Sign out" title="Sign out" onClick={onSignOut}><LogOut size={15} /></button>
         </div>
@@ -121,7 +121,7 @@ function Topbar({ query, onQueryChange, pageTitle, user }) {
         </label>
         <button className="icon-button notification-button" type="button" aria-label="Notifications"><Bell size={18} /><i /></button>
         <span className="top-avatar" aria-label={`${user.name}, ${user.role}`}>
-          {user.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()}
+          {getInitials(user.name)}
         </span>
       </div>
     </header>
@@ -130,6 +130,10 @@ function Topbar({ query, onQueryChange, pageTitle, user }) {
 
 function dateHeading() {
   return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())
+}
+
+function getInitials(name) {
+  return name.split(/\s+/).map((part) => part[0]).join('').toUpperCase()
 }
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || ''
@@ -151,11 +155,9 @@ function formatTaskDueDate(value) {
   return new Date(year, month - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-function toTaskView(task) {
+function toTaskView(task, currentUserName) {
   const assignee = task.assignee || 'You'
-  const initials = assignee === 'You'
-    ? 'SJ'
-    : assignee.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()
+  const initials = getInitials(assignee === 'You' ? currentUserName : assignee)
   return {
     ...task,
     id: task._id,
@@ -207,7 +209,7 @@ function App() {
     fetch(`${apiBaseUrl}/api/tasks`, { credentials: 'include' })
       .then(readApiResponse)
       .then((data) => {
-        if (active) setTasks(data.map(toTaskView))
+        if (active) setTasks(data.map((task) => toTaskView(task, user.name)))
       })
       .catch((error) => {
         if (!active) return
@@ -243,7 +245,7 @@ function App() {
       body,
       credentials: 'include',
     })
-    const savedTask = toTaskView(await readApiResponse(response))
+    const savedTask = toTaskView(await readApiResponse(response), user.name)
     setTasks((currentTasks) => [savedTask, ...currentTasks])
     setTaskError('')
     setActiveFilter('All tasks')
@@ -261,7 +263,7 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ completed: !task.completed }),
       })
-      const savedTask = toTaskView(await readApiResponse(response))
+      const savedTask = toTaskView(await readApiResponse(response), user.name)
       setTasks((currentTasks) => currentTasks.map((currentTask) => currentTask.id === id ? savedTask : currentTask))
       setTaskError('')
     } catch (error) {
@@ -400,7 +402,7 @@ function App() {
               <div className="welcome-row">
                 <div>
                   <p className="eyebrow">{dateHeading()}</p>
-                  <h1>Good morning, {user.name.split(/\s+/)[0]} <span className="wave">✦</span></h1>
+                  <h1>Good morning, {user.name} <span className="wave">✦</span></h1>
                   <p className="welcome-subtitle">Here’s what’s happening with your workspace today.</p>
                 </div>
                 <button className="primary-button" onClick={() => setFormOpen(true)}><Plus size={17} /> Create task</button>
