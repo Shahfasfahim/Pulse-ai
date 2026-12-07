@@ -223,6 +223,10 @@ function App() {
 
   useEffect(() => {
     if (!user) return undefined
+    if (user.id === 'demo-guest') {
+      setTasksLoading(false)
+      return undefined
+    }
     let active = true
     fetch(`${apiBaseUrl}/api/tasks`, { credentials: 'include' })
       .then(readApiResponse)
@@ -243,6 +247,7 @@ function App() {
 
   useEffect(() => {
     if (!activeUserId) return undefined
+    if (activeUserId === 'demo-guest') return undefined
     const socketClient = io(apiBaseUrl || window.location.origin, { withCredentials: true })
     socketClient.on('connect', () => {
       setSocket(socketClient)
@@ -287,6 +292,24 @@ function App() {
   const openCount = tasks.length - completeCount
 
   async function addTask(task) {
+    if (user?.id === 'demo-guest') {
+      const localTask = {
+        _id: `demo-${Date.now()}`,
+        title: task.title,
+        description: task.description,
+        assignee: task.assignee || 'You',
+        priority: task.priority,
+        dueDate: task.dueDate,
+        completed: false,
+        attachments: [],
+      }
+      setTasks((currentTasks) => [toTaskView(localTask), ...currentTasks])
+      setTaskError('')
+      setActiveFilter('All tasks')
+      setFormOpen(false)
+      return
+    }
+
     const body = new FormData()
     Object.entries(task).forEach(([key, value]) => {
       if (key !== 'attachments') body.append(key, value)
@@ -309,6 +332,16 @@ function App() {
     const task = tasks.find((currentTask) => currentTask.id === id)
     if (!task) return
 
+    if (user?.id === 'demo-guest') {
+      setTasks((currentTasks) => currentTasks.map((currentTask) => (
+        currentTask.id === id
+          ? { ...currentTask, completed: !currentTask.completed }
+          : currentTask
+      )))
+      setTaskError('')
+      return
+    }
+
     try {
       const response = await fetch(`${apiBaseUrl}/api/tasks/${id}`, {
         method: 'PATCH',
@@ -328,6 +361,15 @@ function App() {
   async function summarizeTask(taskId) {
     setSummarizingTaskId(taskId)
     setTaskError('')
+    if (user?.id === 'demo-guest') {
+      setTasks((currentTasks) => currentTasks.map((currentTask) => (
+        currentTask.id === taskId
+          ? { ...currentTask, summary: 'Demo summary: this task is ready to be worked on and tracked in the workspace.' }
+          : currentTask
+      )))
+      setSummarizingTaskId('')
+      return
+    }
     try {
       const task = await requestTaskSummary(taskId, aiModel)
       const summarizedTask = toTaskView(task)
@@ -343,6 +385,13 @@ function App() {
   }
 
   async function signOut() {
+    if (user?.id === 'demo-guest') {
+      setUser(null)
+      setTasks([])
+      setAuthError('')
+      routerNavigate('/login', { replace: true })
+      return
+    }
     try {
       const response = await fetch(`${apiBaseUrl}/api/auth/logout`, { method: 'POST', credentials: 'include' })
       if (!response.ok) throw new Error('Unable to sign out. Please try again.')
@@ -361,6 +410,20 @@ function App() {
     setAuthError('')
     const nextPath = path === '/login' || path === '/register' ? '/' : path
     routerNavigate(nextPath, { replace: true })
+  }
+
+  function handleSkipLogin() {
+    setTasks([])
+    setTasksLoading(false)
+    setTaskError('')
+    setAuthError('')
+    setUser({
+      id: 'demo-guest',
+      name: 'Demo Guest',
+      email: 'guest@pulseworks.local',
+      role: 'member',
+    })
+    routerNavigate('/', { replace: true })
   }
 
   function navigate(event, nextPath) {
@@ -382,7 +445,7 @@ function App() {
   }
 
   if (path === '/login' || path === '/register') {
-    return <AuthView mode={path.slice(1)} onSuccess={handleAuthSuccess} onNavigate={navigate} />
+    return <AuthView mode={path.slice(1)} onSuccess={handleAuthSuccess} onSkip={handleSkipLogin} onNavigate={navigate} />
   }
 
   if (authLoading) {
@@ -393,7 +456,7 @@ function App() {
     return (
       <>
         {authError && <p className="auth-session-error" role="alert">{authError}</p>}
-        <AuthView mode="login" onSuccess={handleAuthSuccess} onNavigate={navigate} />
+        <AuthView mode="login" onSuccess={handleAuthSuccess} onSkip={handleSkipLogin} onNavigate={navigate} />
       </>
     )
   }

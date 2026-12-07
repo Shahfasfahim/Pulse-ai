@@ -572,6 +572,23 @@ h1, h2, h3, p { margin-top: 0; }
   opacity: .7;
 }
 
+.auth-skip {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #e5e3ec;
+  border-radius: 7px;
+  background: #fff;
+  color: #686678;
+  font: 600 12px 'Geist Variable', sans-serif;
+  cursor: pointer;
+}
+
+.auth-skip:hover {
+  border-color: #d7d2e9;
+  background: #faf9fd;
+  color: #7256dc;
+}
+
 .auth-error,
 .auth-session-error {
   margin: 0;

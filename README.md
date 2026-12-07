@@ -51,5 +51,7 @@ Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` i
 - `npm run start` — start the Vite development server.
 - `npm run build` — create a production build.
 - `npm run lint` — run ESLint.
-- `npm test` — run authentication service tests.
+- `npm test` — run authentication/AI service tests and Jest/Supertest API route tests.
+- `npm run test:services` — run the existing Node.js service tests.
+- `npm run test:routes` — run the Jest/Supertest authentication and CRUD route tests. These tests use in-memory model doubles, so MongoDB and Cloudinary are not required.
 - `npm run preview` — preview the production build.
