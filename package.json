@@ -7,7 +7,9 @@
     "start": "vite --config Frontend/vite.config.js",
     "server": "node Backend/server.js",
     "server:dev": "node --watch Backend/server.js",
-    "test": "node --test Backend/test/authService.test.js Backend/test/aiService.test.js",
+    "test": "npm run test:services && npm run test:routes",
+    "test:services": "node --test Backend/test/authService.test.js Backend/test/aiService.test.js",
+    "test:routes": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand Backend/test/routes.test.js",
     "build": "vite build --config Frontend/vite.config.js",
     "lint": "eslint .",
     "preview": "vite preview --config Frontend/vite.config.js"
@@ -50,11 +52,15 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
+    "jest": "30.5.2",
     "shadcn": "^4.23.0",
+    "supertest": "^7.3.2",
     "tailwindcss": "^4.3.5",
     "vite": "^8.3.6"
   },
   "overrides": {
+    "glob": "15.0.2",
+    "minimatch": "11.0.10",
     "ws": "8.23.1"
   }
 }

@@ -8,7 +8,7 @@ async function readResponse(response) {
   return result.data
 }
 
-export default function AuthView({ mode, onSuccess, onNavigate }) {
+export default function AuthView({ mode, onSuccess, onSkip, onNavigate }) {
   const isRegister = mode === 'register'
   const [values, setValues] = useState({ name: 'Shahfas Fahim J', email: '', password: '' })
   const [error, setError] = useState('')
@@ -81,6 +81,9 @@ export default function AuthView({ mode, onSuccess, onNavigate }) {
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button className="primary-button auth-submit" type="submit" disabled={submitting}>
             {submitting ? 'Please wait...' : isRegister ? 'Create account' : 'Sign in'}
+          </button>
+          <button className="auth-skip" type="button" onClick={onSkip}>
+            Skip login
           </button>
         </form>
         <p className="auth-switch">
